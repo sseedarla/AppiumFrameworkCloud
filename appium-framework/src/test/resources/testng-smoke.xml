@@ -1,0 +1,31 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+    testng-smoke.xml — Run only smoke group tests (fastest feedback)
+
+    ═══ WHEN TO USE ═══
+    - On every Pull Request (PR) → fast feedback (2-3 minutes)
+    - Before merging → validates critical flows still work
+    - After deployment → sanity check on staging
+
+    ═══ HOW GROUPS WORK ═══
+    Tests annotated with groups={"smoke"} are included.
+    Tests with only groups={"regression"} are excluded.
+-->
+<suite name="Smoke Suite" verbose="1">
+    <listeners>
+        <listener class-name="com.framework.listeners.TestListener"/>
+    </listeners>
+
+    <test name="Smoke Tests">
+        <parameter name="platform" value="android"/>
+        <parameter name="executionType" value="local"/>
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="com.framework.tests"/>
+        </packages>
+    </test>
+</suite>

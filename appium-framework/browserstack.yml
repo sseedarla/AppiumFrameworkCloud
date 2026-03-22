@@ -1,0 +1,44 @@
+# ═══════════════════════════════════════════════════════════
+# BrowserStack SDK Configuration
+# ═══════════════════════════════════════════════════════════
+# This YAML file is used by BrowserStack's SDK runner
+# (alternative to manual capability configuration).
+# Place at project root. BrowserStack SDK reads it automatically.
+# ═══════════════════════════════════════════════════════════
+
+userName: ${BROWSERSTACK_USERNAME}
+accessKey: ${BROWSERSTACK_ACCESS_KEY}
+
+projectName: Appium Cross-Platform Framework
+buildName: browserstack build
+buildIdentifier: '#${BUILD_NUMBER}'
+
+# App binary (uploaded via API, referenced by custom_id or bs:// URL)
+app: ${BROWSERSTACK_APP_URL}
+
+# Device matrix for parallel execution
+platforms:
+  - deviceName: Samsung Galaxy S23
+    platformVersion: 13.0
+    platformName: android
+  - deviceName: Google Pixel 7
+    platformVersion: 13.0
+    platformName: android
+  - deviceName: iPhone 15 Pro
+    platformVersion: 17
+    platformName: ios
+
+# Each platform runs this many parallel threads
+# Total parallels = platforms.length × parallelsPerPlatform
+# 3 platforms × 2 = 6 parallel sessions
+parallelsPerPlatform: 2
+
+# Tunnel for accessing staging/private backends
+browserstackLocal: false
+
+# Debugging
+debug: true
+networkLogs: true
+consoleLogs: errors
+
+source: java:appium-maven:v1.0.0

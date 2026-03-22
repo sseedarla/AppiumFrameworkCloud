@@ -1,0 +1,82 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+    testng-browserstack.xml — Run on BrowserStack real devices in parallel
+
+    ═══ HOW THIS WORKS ═══
+
+    4 <test> blocks × parallel="tests" × thread-count="4" = all 4 devices simultaneously
+
+    Each <test> specifies:
+    - platform: android or ios
+    - executionType: browserstack (tells DriverFactory to use BrowserStack hub)
+    - device: specific device name on BrowserStack
+    - osVersion: OS version for that device
+
+    DriverFactory reads these parameters and creates a driver connected to
+    BrowserStack's hub URL with the correct capabilities.
+
+    ═══ PREREQUISITES ═══
+    - BROWSERSTACK_USERNAME env variable set
+    - BROWSERSTACK_ACCESS_KEY env variable set
+    - BROWSERSTACK_APP_URL env variable set (from app upload step)
+
+    ═══ HOW TO RUN ═══
+    export BROWSERSTACK_USERNAME=your_username
+    export BROWSERSTACK_ACCESS_KEY=your_key
+    export BROWSERSTACK_APP_URL=bs://your_app_hash
+
+    mvn clean test -DsuiteXmlFile=src/test/resources/testng-browserstack.xml
+-->
+<suite name="BrowserStack Multi-Device Suite" parallel="tests" thread-count="4" verbose="1">
+    <listeners>
+        <listener class-name="com.framework.listeners.TestListener"/>
+    </listeners>
+
+    <!-- Device 1: Samsung Galaxy S23 (Android 13) -->
+    <test name="Android - Samsung Galaxy S23">
+        <parameter name="platform" value="android"/>
+        <parameter name="executionType" value="browserstack"/>
+        <parameter name="device" value="Samsung Galaxy S23"/>
+        <parameter name="osVersion" value="13.0"/>
+        <classes>
+            <class name="com.framework.tests.HomeTest"/>
+            <class name="com.framework.tests.AlertTest"/>
+        </classes>
+    </test>
+
+    <!-- Device 2: Google Pixel 7 (Android 13) -->
+    <test name="Android - Google Pixel 7">
+        <parameter name="platform" value="android"/>
+        <parameter name="executionType" value="browserstack"/>
+        <parameter name="device" value="Google Pixel 7"/>
+        <parameter name="osVersion" value="13.0"/>
+        <classes>
+            <class name="com.framework.tests.HomeTest"/>
+            <class name="com.framework.tests.AlertTest"/>
+        </classes>
+    </test>
+
+    <!-- Device 3: iPhone 15 Pro (iOS 17) -->
+    <test name="iOS - iPhone 15 Pro">
+        <parameter name="platform" value="ios"/>
+        <parameter name="executionType" value="browserstack"/>
+        <parameter name="device" value="iPhone 15 Pro"/>
+        <parameter name="osVersion" value="17"/>
+        <classes>
+            <class name="com.framework.tests.HomeTest"/>
+            <class name="com.framework.tests.AlertTest"/>
+        </classes>
+    </test>
+
+    <!-- Device 4: iPhone 14 (iOS 16) -->
+    <test name="iOS - iPhone 14">
+        <parameter name="platform" value="ios"/>
+        <parameter name="executionType" value="browserstack"/>
+        <parameter name="device" value="iPhone 14"/>
+        <parameter name="osVersion" value="16"/>
+        <classes>
+            <class name="com.framework.tests.HomeTest"/>
+            <class name="com.framework.tests.AlertTest"/>
+        </classes>
+    </test>
+</suite>

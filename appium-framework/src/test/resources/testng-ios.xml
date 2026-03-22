@@ -1,0 +1,26 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+    testng-ios.xml — Run all tests on iOS (local simulator)
+
+    PREREQUISITES:
+    - macOS with Xcode installed
+    - Appium xcuitest driver: appium driver install xcuitest
+    - iOS Simulator running or available
+
+    HOW TO RUN:
+    mvn clean test -DsuiteXmlFile=src/test/resources/testng-ios.xml
+-->
+<suite name="iOS Suite" verbose="1">
+    <listeners>
+        <listener class-name="com.framework.listeners.TestListener"/>
+    </listeners>
+
+    <test name="iOS Local Tests">
+        <parameter name="platform" value="ios"/>
+        <parameter name="executionType" value="local"/>
+        <classes>
+            <class name="com.framework.tests.HomeTest"/>
+            <class name="com.framework.tests.AlertTest"/>
+        </classes>
+    </test>
+</suite>

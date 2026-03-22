@@ -1,0 +1,49 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+    testng-parallel.xml — Run Android AND iOS simultaneously
+
+    ═══ HOW PARALLEL WORKS HERE ═══
+
+    parallel="tests" means each <test> tag runs in its own thread.
+    thread-count="2" means up to 2 threads run at the same time.
+
+    Thread 1 → "Android Tests" → creates AndroidDriver → runs HomeTest, AlertTest
+    Thread 2 → "iOS Tests" → creates IOSDriver → runs HomeTest, AlertTest
+    Both run simultaneously.
+
+    Each thread calls DriverFactory.initDriver() which stores the driver
+    in ThreadLocal. So Thread 1's driver is completely separate from Thread 2's.
+
+    ═══ REQUIREMENTS ═══
+    - Two Appium servers (port 4723 for Android, port 4724 for iOS)
+    - Or use cloud platform where this is handled automatically
+    - Android emulator + iOS simulator both running
+
+    HOW TO RUN:
+    mvn clean test -DsuiteXmlFile=src/test/resources/testng-parallel.xml
+-->
+<suite name="Cross-Platform Parallel Suite" parallel="tests" thread-count="2" verbose="1">
+    <listeners>
+        <listener class-name="com.framework.listeners.TestListener"/>
+    </listeners>
+
+    <!-- Thread 1: Android -->
+    <test name="Android Tests">
+        <parameter name="platform" value="android"/>
+        <parameter name="executionType" value="local"/>
+        <classes>
+            <class name="com.framework.tests.HomeTest"/>
+            <class name="com.framework.tests.AlertTest"/>
+        </classes>
+    </test>
+
+    <!-- Thread 2: iOS -->
+    <test name="iOS Tests">
+        <parameter name="platform" value="ios"/>
+        <parameter name="executionType" value="local"/>
+        <classes>
+            <class name="com.framework.tests.HomeTest"/>
+            <class name="com.framework.tests.AlertTest"/>
+        </classes>
+    </test>
+</suite>

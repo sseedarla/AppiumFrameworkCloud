@@ -1,0 +1,126 @@
+/**
+ * Jenkinsfile — Complete CI/CD Pipeline for Appium Mobile Tests
+ *
+ * ═══ PIPELINE STAGES ═══
+ * 1. Checkout code
+ * 2. Upload app to BrowserStack
+ * 3. Run Android tests (parallel devices)
+ * 4. Run iOS tests (parallel devices)
+ * 5. Generate reports
+ * 6. Notify on Slack
+ *
+ * ═══ HOW TO USE ═══
+ * In Jenkins: New Pipeline → Pipeline from SCM → point to this repo
+ * Jenkins will auto-detect this Jenkinsfile and run the pipeline.
+ *
+ * ═══ REQUIRED JENKINS CREDENTIALS ═══
+ * - browserstack-username (Secret text)
+ * - browserstack-access-key (Secret text)
+ * - sauce-username (Secret text)
+ * - sauce-access-key (Secret text)
+ */
+pipeline {
+    agent any
+
+    tools {
+        maven 'Maven-3.9'   // Name from Jenkins Global Tool Configuration
+        jdk 'JDK-17'        // Name from Jenkins Global Tool Configuration
+    }
+
+    environment {
+        BROWSERSTACK_USERNAME  = credentials('browserstack-username')
+        BROWSERSTACK_ACCESS_KEY = credentials('browserstack-access-key')
+    }
+
+    parameters {
+        choice(name: 'PLATFORM',
+               choices: ['android', 'ios', 'both'],
+               description: 'Target platform(s)')
+        choice(name: 'EXECUTION_TYPE',
+               choices: ['browserstack', 'saucelabs', 'local'],
+               description: 'Where to run tests')
+        choice(name: 'SUITE',
+               choices: ['smoke', 'android', 'ios', 'parallel', 'browserstack'],
+               description: 'TestNG suite to run')
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Upload App to BrowserStack') {
+            when {
+                expression { params.EXECUTION_TYPE == 'browserstack' }
+            }
+            steps {
+                script {
+                    // Upload Android APK
+                    def androidResponse = sh(script: """
+                        curl -s -u "\$BROWSERSTACK_USERNAME:\$BROWSERSTACK_ACCESS_KEY" \\
+                            -X POST "https://api-cloud.browserstack.com/app-automate/upload" \\
+                            -F "file=@src/test/resources/apps/ApiDemos-debug.apk" \\
+                            -F "custom_id=ApiDemos"
+                    """, returnStdout: true).trim()
+
+                    env.BROWSERSTACK_APP_URL = readJSON(text: androidResponse).app_url
+                    echo "BrowserStack App URL: ${env.BROWSERSTACK_APP_URL}"
+                }
+            }
+        }
+
+        stage('Run Tests') {
+            steps {
+                sh """
+                    mvn clean test \\
+                        -DsuiteXmlFile=src/test/resources/testng-${params.SUITE}.xml \\
+                        -Dplatform=${params.PLATFORM} \\
+                        -DexecutionType=${params.EXECUTION_TYPE} \\
+                        -Dbrowserstack.app=${env.BROWSERSTACK_APP_URL ?: ''} \\
+                        -DBUILD_NUMBER=${env.BUILD_NUMBER}
+                """
+            }
+        }
+
+        stage('Publish Reports') {
+            steps {
+                // Publish Extent Report
+                publishHTML(target: [
+                    reportDir: 'target',
+                    reportFiles: 'extent-report.html',
+                    reportName: 'Appium Test Report',
+                    keepAll: true,
+                    alwaysLinkToLastBuild: true
+                ])
+
+                // Publish TestNG XML results (for Jenkins test trend)
+                junit allowEmptyResults: true,
+                     testResults: 'target/surefire-reports/*.xml'
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'target/screenshots/**/*,target/extent-report.html',
+                             allowEmptyArchive: true
+        }
+        failure {
+            echo "Tests FAILED - Build: ${env.BUILD_URL}"
+            // Uncomment for Slack:
+            // slackSend(channel: '#qa-alerts',
+            //     message: ":x: Mobile tests FAILED: ${env.BUILD_URL}",
+            //     color: 'danger')
+        }
+        success {
+            echo "Tests PASSED - Build: ${env.BUILD_URL}"
+            // Uncomment for Slack:
+            // slackSend(channel: '#qa-alerts',
+            //     message: ":white_check_mark: Mobile tests PASSED: ${env.BUILD_URL}",
+            //     color: 'good')
+        }
+    }
+}
